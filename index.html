@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Video Call Globe!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="qr.css">
+</head>
+<body>
+  <!-- The browser window (fills the screen) -->
+  <div class="window">
+    <div class="titlebar">
+      <span class="gadget close" aria-hidden="true"></span>
+      <span class="title">[1] Web Browser: Video Call Globe!</span>
+      <span class="gadget zoom" aria-hidden="true"></span>
+      <span class="gadget depth" aria-hidden="true"></span>
+    </div>
+
+    <div class="toolbar">
+      <button type="button" class="tool" id="toolBack" title="Back">
+        <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M2 9 L10 2 V6 H22 V12 H10 V16 Z" fill="#5a7fd0" stroke="#000"/></svg>
+        <span>Back</span>
+      </button>
+      <button type="button" class="tool" id="toolForward" title="Forward">
+        <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M22 9 L14 2 V6 H2 V12 H14 V16 Z" fill="#5a7fd0" stroke="#000"/></svg>
+        <span>Forward</span>
+      </button>
+      <button type="button" class="tool" id="toolHome" title="Home">
+        <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M4 8 L12 2 L20 8 V17 H4 Z" fill="#eee" stroke="#000"/><path d="M1.5 9.5 L12 1.5 L22.5 9.5" fill="none" stroke="#c22" stroke-width="2"/><rect x="10" y="11" width="4" height="6" fill="#c22" stroke="#000"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="tool" id="toolReload" title="Reload">
+        <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M17 5 A6.5 6.5 0 1 0 18.5 11" fill="none" stroke="#1f7a2a" stroke-width="2.6"/><path d="M13.5 1.5 L20.5 4 L15.5 8.5 Z" fill="#1f7a2a"/></svg>
+        <span>Reload</span>
+      </button>
+      <a class="tool" href="qr-sheet.html" title="QR code sheet">
+        <svg viewBox="0 0 24 18" aria-hidden="true"><rect x="5" y="1" width="14" height="16" fill="#fff" stroke="#000"/><g fill="#000"><rect x="7" y="3" width="4" height="4"/><rect x="13" y="3" width="4" height="4"/><rect x="7" y="11" width="4" height="4"/><rect x="13" y="9" width="2" height="2"/><rect x="15" y="12" width="2" height="3"/></g></svg>
+        <span>QR Codes</span>
+      </a>
+      <span class="toolbar-fill"></span>
+      <span class="throbber" aria-hidden="true"><span class="ball"></span></span>
+    </div>
+
+    <div class="locationbar">
+      <label for="locationField">Location:</label>
+      <input id="locationField" type="text" readonly>
+    </div>
+
+    <div class="linkbar">
+      <a href="./">Globe</a>
+      <a href="qr-sheet.html">QR Sheet</a>
+      <a href="https://www.submarinecablemap.com/" target="_blank" rel="noopener noreferrer">Cable Map</a>
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+      <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>
+    </div>
+
+    <div class="viewport">
+      <div class="side">
+        <main class="page">
+          <h1 class="logo" aria-label="Video Call Globe!">
+            <span aria-hidden="true"><i class="c1">V</i><i class="c2">i</i><i class="c3">d</i><i class="c4">e</i><i class="c5">o</i> <i class="c2">C</i><i class="c3">a</i><i class="c1">l</i><i class="c4">l</i></span>
+            <span aria-hidden="true"><i class="c3">G</i><i class="c1">l</i><i class="c5">o</i><i class="c2">b</i><i class="c4">e</i><i class="c1">!</i></span>
+          </h1>
+
+          <div class="search-box">
+            <p class="box-lead">Trace a video call around the world!</p>
+
+            <div class="route-fields">
+              <div class="field">
+                <label for="fromCity">Fra:</label>
+                <input id="fromCity" type="text" value="" placeholder="scan a capital" autocomplete="off">
+                <button class="scan-btn" type="button" data-target="fromCity">Scan QR</button>
+              </div>
+              <div class="field">
+                <label for="toCity">Til:</label>
+                <input id="toCity" type="text" value="" placeholder="scan a capital" autocomplete="off">
+                <button class="scan-btn" type="button" data-target="toCity">Scan QR</button>
+              </div>
+            </div>
+
+            <div class="box-buttons">
+              <button id="routeButton" type="button">Visualize Call</button>
+              <a id="resetLink" href="#" hidden>Start over</a>
+            </div>
+
+            <p class="box-note">Map shows <span id="cableCount">hundreds of</span> submarine cables (and counting!)</p>
+          </div>
+
+          <div id="routeStatus" role="status" aria-live="polite">
+            Scan a capital on the paper map with your phone camera.
+          </div>
+        </main>
+
+        <section class="page-extra" aria-label="More">
+          <div id="weatherSlot"></div>
+
+          <details class="about">
+            <summary>About Video Call Globe!</summary>
+            <p>
+              Scan two capitals on the paper map. The globe draws an
+              illustrated path your video call's data could take:
+              <b>blue</b> lines are submarine cables and <b>orange</b> lines
+              are estimated land links. It is a stylized picture, not real
+              traffic.
+            </p>
+          </details>
+
+          <p class="small-links">
+            <a href="qr-sheet.html">QR code sheet</a> <span class="new">NEW!</span>
+            &nbsp;|&nbsp;
+            <a href="https://www.submarinecablemap.com/" target="_blank" rel="noopener noreferrer">Submarine Cable Map</a>
+          </p>
+
+          <div class="counter-box">
+            You have visited this page <span id="hitCounter" class="lcd">000001</span> times!
+          </div>
+
+          <p class="copyright">Best viewed at 800&times;600 with any browser<br>Copyright &copy;2026 Video Call Globe</p>
+        </section>
+      </div>
+
+      <div class="globe-frame">
+        <div id="globeViz" aria-label="Interactive globe showing submarine cables"></div>
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <span id="statusText">Document: Done</span>
+    </div>
+  </div>
+
+  <!-- QR scanner dialog -->
+  <div id="scanOverlay" hidden>
+    <div class="scan-box" role="dialog" aria-labelledby="scanTitle">
+      <div class="titlebar">
+        <span class="gadget close" aria-hidden="true"></span>
+        <span class="title">QR Scanner</span>
+        <span class="gadget depth" aria-hidden="true"></span>
+      </div>
+      <div class="scan-body">
+        <p id="scanTitle">Point the camera at a QR code</p>
+        <div id="scanReader"></div>
+        <button id="scanCancel" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/globe.gl"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="script.js"></script>
+  <script src="qr.js"></script>
+  <script src="retro.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+/* Scan QR buttons inside the grey box */
+.field .scan-btn {
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  margin-top: 4px;
+  padding: 2px 4px;
+  font: 12px var(--ui-font);
+}
+
+.field .scan-btn.done {
+  background: var(--title);
+  color: #fff;
+}
+
+/* Scanner: a little 90s dialog window */
+#scanOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* dotted "screen" behind the dialog */
+  background: rgba(0, 0, 0, 0.35)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='%23000' fill-opacity='.4'/%3E%3C/svg%3E");
+}
+
+.scan-box {
+  width: min(420px, 94vw);
+  background: var(--grey);
+  border: 1px solid;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+.scan-body {
+  padding: 10px;
+  text-align: center;
+}
+
+.scan-body p {
+  margin: 0 0 10px;
+  font-weight: bold;
+}
+
+#scanReader {
+  width: 100%;
+  background: #000;
+  border: 1px solid;
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+}
+
+#scanCancel {
+  min-width: 90px;
+  min-height: 26px;
+  margin-top: 10px;
+  padding: 2px 16px;
+}

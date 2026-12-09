@@ -1,0 +1,694 @@
+/* ==========================================================
+   Video Call Globe! — 1999 edition
+   A 90s browser window filling the screen, with a plain
+   white page frame on the left and the globe on the right.
+   ========================================================== */
+
+:root {
+  --grey: #aaaaaa;
+  --grey-btn: #bdbdbd;
+  --box: #e5e5e5;
+  --hi: #ffffff;
+  --lo: #000000;
+  --mid: #6b6b6b;
+  --title: #6688bb;
+  --link: #0000ee;
+  --visited: #551a8b;
+  --ui-font: Geneva, Verdana, Tahoma, "MS Sans Serif", sans-serif;
+  --page-font: "Times New Roman", Times, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--grey);
+  color: #000;
+  font: 12px/1.3 var(--ui-font);
+}
+
+a {
+  color: var(--link);
+}
+
+a:visited {
+  color: var(--visited);
+}
+
+button,
+input {
+  font: inherit;
+  color: #000;
+}
+
+/* ---------- 3D grey buttons and sunken text fields ---------- */
+
+button,
+.tool,
+.linkbar a,
+.gadget {
+  border: 1px solid;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+  box-shadow: inset -1px -1px 0 var(--mid), inset 1px 1px 0 #dcdcdc;
+}
+
+button,
+.tool,
+.linkbar a {
+  background: var(--grey-btn);
+  cursor: pointer;
+  border-radius: 0;
+}
+
+button:active,
+.tool:active,
+.linkbar a:active {
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  box-shadow: inset 1px 1px 0 var(--mid);
+}
+
+button:focus-visible,
+.tool:focus-visible,
+.linkbar a:focus-visible,
+input:focus-visible,
+summary:focus-visible,
+a:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+
+input[type="text"] {
+  border: 1px solid;
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  box-shadow: inset 1px 1px 0 var(--mid);
+  border-radius: 0;
+  background: #fff;
+  padding: 2px 5px;
+}
+
+/* ---------- The browser window (fills the screen) ---------- */
+
+.window {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--grey);
+  border: 1px solid;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+}
+
+/* Toolbar */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--mid);
+}
+
+.tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 64px;
+  height: 42px;
+  padding: 2px;
+  color: #000 !important;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.tool svg {
+  width: 26px;
+  height: 20px;
+}
+
+.toolbar-fill {
+  flex: 1;
+}
+
+/* The little spinning globe in the corner */
+.throbber {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 42px;
+  background: #000;
+  border: 1px solid;
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+}
+
+.throbber .ball {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.75), transparent 42%),
+    radial-gradient(circle at 70% 75%, rgba(0, 0, 0, 0.45), transparent 60%),
+    repeating-linear-gradient(90deg,
+      #2d62c9 0 5px, #3e9b46 5px 9px, #2d62c9 9px 12px, #c9b25a 12px 14px, #2d62c9 14px 20px);
+  background-size: auto, auto, 40px 100%;
+  box-shadow: 0 0 0 1px #4f7fd8;
+}
+
+.window.busy .throbber .ball {
+  animation: spin-globe 0.9s linear infinite;
+}
+
+@keyframes spin-globe {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 0 0, 0 0, 40px 0; }
+}
+
+/* Location bar */
+
+.locationbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 3px 6px;
+}
+
+.locationbar input {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  font-size: 12px;
+}
+
+/* Link (hotlist) bar */
+
+.linkbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  flex: none;
+  padding: 2px 6px 4px;
+  border-bottom: 1px solid var(--mid);
+}
+
+.linkbar a,
+.linkbar a:visited {
+  min-width: 78px;
+  padding: 2px 8px;
+  color: #000;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Status bar */
+
+.statusbar {
+  flex: none;
+  padding: 2px 4px 4px;
+}
+
+#statusText {
+  display: block;
+  height: 18px;
+  padding: 1px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid;
+  border-color: var(--mid) var(--hi) var(--hi) var(--mid);
+}
+
+/* ---------- Two frames: page on the left, globe on the right ---------- */
+
+.viewport {
+  display: grid;
+  grid-template-columns: minmax(290px, 380px) minmax(0, 1fr);
+  gap: 4px;
+  flex: 1;
+  min-height: 0;
+  padding: 4px;
+}
+
+.side,
+.globe-frame {
+  min-height: 0;
+  background: #fff;
+  border: 1px solid;
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  box-shadow: inset 1px 1px 0 var(--mid);
+}
+
+.side {
+  overflow-y: auto;
+  scrollbar-color: var(--grey) #8c8c8c;
+}
+
+.side::-webkit-scrollbar {
+  width: 16px;
+}
+
+.side::-webkit-scrollbar-track {
+  background: #8c8c8c;
+}
+
+.side::-webkit-scrollbar-thumb {
+  background: var(--grey);
+  border: 1px solid;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+}
+
+.globe-frame {
+  position: relative;
+  overflow: hidden;
+}
+
+#globeViz {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+}
+
+#globeViz canvas {
+  display: block;
+  filter: brightness(1.12) contrast(1.08) saturate(1.05);
+}
+
+/* ---------- The page itself ---------- */
+
+.page,
+.page-extra {
+  padding: 0 16px;
+  font: 16px/1.35 var(--page-font);
+  text-align: center;
+}
+
+.page {
+  padding-top: 18px;
+}
+
+.page-extra {
+  padding-bottom: 16px;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 4px 0 16px;
+  font: bold 46px/1 var(--page-font);
+  letter-spacing: -1px;
+}
+
+.logo i {
+  font-style: normal;
+  text-shadow:
+    -1px -1px 0 rgba(255, 255, 255, 0.9),
+    2px 2px 0 rgba(0, 0, 0, 0.18),
+    3px 3px 3px rgba(0, 0, 0, 0.35);
+}
+
+.logo .c1 { color: #1c46c7; }
+.logo .c2 { color: #d0201b; }
+.logo .c3 { color: #f0a400; }
+.logo .c4 { color: #1d9a33; }
+.logo .c5 { color: #8a2bc2; }
+
+.search-box {
+  padding: 10px 10px 8px;
+  background: var(--box);
+}
+
+.box-lead {
+  margin: 0 0 8px;
+}
+
+.route-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 8px;
+  text-align: left;
+}
+
+.field {
+  min-width: 0;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 2px;
+  font: bold 14px var(--page-font);
+}
+
+.field input {
+  display: block;
+  width: 100%;
+  height: 24px;
+  font: 13px var(--ui-font);
+}
+
+.box-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+#routeButton {
+  min-height: 24px;
+  padding: 2px 14px;
+  font: 12px var(--ui-font);
+}
+
+#routeButton:disabled {
+  cursor: wait;
+  color: #555;
+}
+
+#resetLink {
+  font: 14px var(--page-font);
+}
+
+.box-note {
+  margin: 6px 0 0;
+  font: italic 13px var(--page-font);
+}
+
+#routeStatus {
+  margin: 12px 0 14px;
+  font: 15px/1.4 var(--page-font);
+  overflow-wrap: anywhere;
+}
+
+/* About + links + counter */
+
+.about {
+  margin: 4px 0 10px;
+}
+
+.about summary {
+  display: inline;
+  list-style: none;
+  color: var(--link);
+  font-size: 20px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.about summary::-webkit-details-marker {
+  display: none;
+}
+
+.about p {
+  margin: 8px 0 0;
+  font-size: 15px;
+  text-align: left;
+}
+
+.small-links {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+.new {
+  color: #d00;
+  font: bold 11px var(--ui-font);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% { visibility: hidden; }
+}
+
+.counter-box {
+  padding: 8px;
+  background: var(--box);
+  font-size: 14px;
+}
+
+.lcd {
+  display: inline-block;
+  padding: 1px 4px;
+  background: #000;
+  color: #3f3;
+  font: bold 13px "Courier New", Courier, monospace;
+  letter-spacing: 2px;
+}
+
+.copyright {
+  margin: 10px 0 0;
+  font-size: 11px;
+}
+
+/* ---------- Weather cards (built by script.js) ---------- */
+
+.weather {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 14px;
+  text-align: left;
+}
+
+.weather-heading {
+  grid-column: 1 / -1;
+  padding: 3px 6px;
+  background: var(--title);
+  color: #fff;
+  font: bold 12px var(--ui-font);
+  letter-spacing: 1px;
+}
+
+.weather-note {
+  grid-column: 1 / -1;
+  font: italic 12px var(--page-font);
+}
+
+.weather-card {
+  min-width: 0;
+  padding: 6px 8px;
+  background: #fff;
+  border: 2px solid;
+  border-color: #d8d8d8 #808080 #808080 #d8d8d8;
+}
+
+.weather-city {
+  overflow: hidden;
+  font: bold 13px var(--page-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weather-temp {
+  margin: 2px 0;
+  color: #c00;
+  font: bold 22px var(--page-font);
+}
+
+.weather-details {
+  font: 11px var(--ui-font);
+}
+
+.webcam-section {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+}
+
+.webcam-section .weather-heading {
+  margin-bottom: 4px;
+}
+
+.webcam-link {
+  display: list-item;
+  margin-left: 20px;
+  font: 14px/1.6 var(--page-font);
+}
+
+/* ---------- Title bars (window and QR scanner pop-up) ---------- */
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 21px;
+  flex: none;
+  padding: 0 3px;
+  background: var(--title);
+  border-bottom: 1px solid #000;
+  color: #fff;
+  font-weight: bold;
+  text-shadow: 1px 1px 0 #223;
+}
+
+.titlebar .title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gadget {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 15px;
+  background: var(--grey);
+}
+
+.gadget.close::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 4px;
+  width: 4px;
+  height: 4px;
+  background: #fff;
+  border: 1px solid #000;
+}
+
+.gadget.zoom::after {
+  content: "";
+  position: absolute;
+  inset: 3px 4px;
+  border: 1px solid #000;
+  box-shadow: inset 3px 2px 0 -1px #fff;
+}
+
+.gadget.depth::before,
+.gadget.depth::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 6px;
+  border: 1px solid #000;
+}
+
+.gadget.depth::before {
+  left: 3px;
+  top: 2px;
+  background: #777;
+}
+
+.gadget.depth::after {
+  left: 6px;
+  top: 5px;
+  background: #fff;
+}
+
+/* ---------- Phones: slim window, page on top, globe below ---------- */
+
+@media (max-width: 760px) {
+  body {
+    overflow: auto;
+  }
+
+  .locationbar,
+  .linkbar {
+    display: none;
+  }
+
+  .window {
+    position: static;
+    min-height: 100vh;
+  }
+
+  .tool {
+    width: 48px;
+    height: 36px;
+  }
+
+  .tool span {
+    display: none;
+  }
+
+  .throbber {
+    width: 40px;
+    height: 36px;
+  }
+
+  .throbber .ball {
+    width: 28px;
+    height: 28px;
+  }
+
+  .viewport {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    gap: 0;
+    margin: 4px;
+    padding: 0;
+    background: #fff;
+    border: 1px solid;
+    border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  }
+
+  .side {
+    display: contents;
+  }
+
+  .page { order: 1; }
+  .globe-frame { order: 2; }
+  .page-extra { order: 3; }
+
+  .globe-frame {
+    height: 62vh;
+    height: 62svh;
+    border: 0;
+    border-top: 1px solid var(--mid);
+    border-bottom: 1px solid var(--mid);
+    box-shadow: none;
+  }
+
+  .page-extra {
+    padding-top: 12px;
+  }
+
+  .logo {
+    font-size: 40px;
+    margin-bottom: 12px;
+  }
+
+  .field input {
+    height: 34px;
+    font-size: 16px; /* stops iOS from zooming in */
+  }
+
+  .field .scan-btn,
+  #routeButton {
+    min-height: 36px;
+  }
+
+  #routeButton {
+    padding: 4px 22px;
+    font-size: 14px;
+  }
+
+  #routeStatus {
+    margin-bottom: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window.busy .throbber .ball,
+  .new {
+    animation: none;
+  }
+}
